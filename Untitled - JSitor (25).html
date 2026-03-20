@@ -1,0 +1,218 @@
+<!doctype html><html><head></head><body><!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Math Time Music</title>
+
+	<style>
+		body {
+			margin: 0;
+			font-family: Arial, sans-serif;
+			background: #0f0f1a;
+			color: white;
+			display: flex;
+			height: 100vh;
+		}
+
+		/* Sidebar */
+		.sidebar {
+			width: 240px;
+			background: #111;
+			padding: 15px;
+			box-shadow: 0 0 20px #00f0ff33;
+			overflow-y: auto;
+		}
+
+		.sidebar h2 {
+			text-align: center;
+			text-shadow: 0 0 10px #00f0ff;
+		}
+
+		/* Song item */
+		.song {
+			position: relative;
+			padding: 10px;
+			margin: 8px 0;
+			background: #1a1a2e;
+			border-radius: 8px;
+			cursor: pointer;
+			transition: 0.2s;
+		}
+
+		.song:hover {
+			background: #00f0ff22;
+			box-shadow: 0 0 10px #00f0ff55;
+		}
+
+		.song.active {
+			background: #00f0ff;
+			color: black;
+			font-weight: bold;
+		}
+
+		/* Remove button */
+		.remove {
+			position: absolute;
+			top: 5px;
+			right: 8px;
+			color: red;
+			font-weight: bold;
+			cursor: pointer;
+		}
+
+		/* Main player */
+		.player {
+			flex: 1;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+
+		.player-box {
+			background: #111;
+			padding: 25px;
+			border-radius: 15px;
+			box-shadow: 0 0 25px #00f0ff, 0 0 50px #00f0ff33;
+			text-align: center;
+		}
+
+		.title {
+			font-size: 22px;
+			margin-bottom: 10px;
+			text-shadow: 0 0 15px #00f0ff;
+		}
+
+		.controls button {
+			margin: 10px;
+			padding: 10px 15px;
+			border: none;
+			border-radius: 10px;
+			background: #00f0ff;
+			color: black;
+			font-weight: bold;
+			cursor: pointer;
+			box-shadow: 0 0 10px #00f0ff;
+		}
+	</style>
+</head>
+
+<body>
+
+	<div class="sidebar">
+		<h2>Math Time Music</h2>
+
+		<!-- Add songs -->
+		<input type="file" id="fileInput" accept="audio/*" multiple>
+
+		<div id="songList"></div>
+	</div>
+
+	<div class="player">
+		<div class="player-box">
+			<div class="title" id="currentSong">Select a song</div>
+
+			<audio id="audio"></audio>
+
+			<div class="controls">
+				<button onclick="playSong()">Play</button>
+				<button onclick="pauseSong()">Pause</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		const audio = document.getElementById("audio");
+const songList = document.getElementById("songList");
+const fileInput = document.getElementById("fileInput");
+const currentSongText = document.getElementById("currentSong");
+
+let songs = [
+    { name: "Id Let The World Burn", src: "https://shxdxwvr-cyber.github.io/musicererrerewd/Chris%20Grey%20-%20Let%20The%20World%20Burn%20(Lyrics).mp3", local: true },
+    { name: "F.C.P.R.E.M.I.X.", src: "https://shxdxwvr-cyber.github.io/musicererrerewd/F.C.P.R.E.M.I.X..mp3", local: true },
+	{ name: "BAD HAPPENING FUNK", src: "https://shxdxwvr-cyber.github.io/musicererrerewd/BAD%20HAPPENING%20FUNK%20(Slowed%20+%20Extended).mp3", local: true },
+	{ name: "MONTAGEM XONADA", src: "https://shxdxwvr-cyber.github.io/musicererrerewd/MONTAGEM%20XONADA.mp3", local: true },
+];
+
+let currentIndex = 0;
+
+// Render songs
+function renderSongs() {
+    songList.innerHTML = "";
+
+    songs.forEach((song, index) => {
+        const div = document.createElement("div");
+        div.classList.add("song");
+        div.textContent = song.name;
+
+        div.onclick = () => {
+            currentIndex = index;
+            loadSong();
+            playSong();
+        };
+
+        // ❌ Remove button only for user songs
+        if (!song.local) {
+            const removeBtn = document.createElement("span");
+            removeBtn.textContent = "✖";
+            removeBtn.classList.add("remove");
+
+            removeBtn.onclick = (e) => {
+                e.stopPropagation();
+                songs.splice(index, 1);
+                renderSongs();
+            };
+
+            div.appendChild(removeBtn);
+        }
+
+        songList.appendChild(div);
+    });
+}
+
+// Load song
+function loadSong() {
+    audio.src = songs[currentIndex].src;
+    currentSongText.textContent = songs[currentIndex].name;
+
+    document.querySelectorAll(".song").forEach(el => el.classList.remove("active"));
+    if (songList.children[currentIndex]) {
+        songList.children[currentIndex].classList.add("active");
+    }
+}
+
+// Play
+function playSong() {
+    loadSong();
+    audio.play();
+}
+
+// Pause
+function pauseSong() {
+    audio.pause();
+}
+
+// Add songs from user
+fileInput.addEventListener("change", (e) => {
+    const files = Array.from(e.target.files);
+
+    files.forEach(file => {
+        const url = URL.createObjectURL(file);
+
+        songs.push({
+            name: file.name,
+            src: url,
+            local: false
+        });
+    });
+
+    renderSongs();
+});
+
+// Init
+renderSongs();
+	</script>
+
+</body>
+
+</html></body><html>
